@@ -1,35 +1,55 @@
 # plugin-os
 
-The kind `os`: an operating system, and what a build has to know of it.
+The kind `os`: an operating system, and what charly has to know to build and run something on it.
 
 ## What it provides
 
-- `kind:os` — the package manager, the init that runs services in a container and the one that runs them on
-  a booted system, the firmware, and how a disk or an installer of this system is made.
+- `kind:os` — one node for one operating system. A `source` names it in `os:`, and every box and deployment that
+  starts from that source uses it.
 
-A source names its `os`, and with it every box and deployment that starts from the source knows how packages
-are installed and how services run.
+These fields are required:
+
+| Field | What it says |
+|---|---|
+| `description` | one line for a reader |
+| `family` | the name of its family. What a candy writes under `os_override:` for that name applies to every system of the family; an entry for the node's own name wins over it |
+| `package_manager` | `apt`, `dnf`, `pacman` or `zypper` |
+| `init` | two names of `init` nodes: `container` runs services in a container, `system` runs them on a booted system |
+
+The others are optional. The two used most are `version`, the release of the system, and `boot`, whose
+`firmware` is `uefi` (the default), `bios` or `uefi_secure`. The rest say how a disk or an installer of the
+system is made; the full reference lists them.
 
 ## Use it
 
-The kind is built into charly, so a repository's `charly.yml` names it directly:
+The kind is part of the charly binary, the operating systems are not: a repository writes the ones it uses, and
+the `init` nodes they name. This `charly.yml` is complete:
 
 ```yaml
-arch:
+repo: example/demo                  # the GitHub owner and name of your repository
+
+arch:                               # the operating system
   os:
     description: Arch Linux.
     family: arch
     package_manager: pacman
-    init: {container: supervisord, system: systemd}   # two `init` nodes
+    init: {container: supervisord, system: systemd}   # the next two nodes
+supervisord: {init: {description: Runs services in a container., format: supervisord}}
+systemd: {init: {description: Runs services on a booted system., format: systemd}}
 
-arch-image:
+arch-image:                         # an image that holds it, of the kind `source`
   source:
     description: The Arch Linux base image.
-    oci: quay.io/archlinux/archlinux
+    oci: quay.io/archlinux/archlinux:latest
     os: arch
+
+my-box:                             # a box is the one node without a kind word
+  description: A box that installs its packages with pacman.
+  from: arch-image
 ```
 
-`charly box validate`, run in the repository's root, checks it.
+Run `charly box validate` in the directory of that `charly.yml`. It checks every node of the file, not only the
+boxes. It ends with exit code 0, or names the file, the line and the mistake.
 
 Full reference: https://opencharly.ai/reference/plugin/github-com-opencharly-plugin-os/plugin-os/
 
