@@ -3,7 +3,7 @@ package schema
 import "github.com/opencharly/spec/schema"
 
 // #Os — an operating system a source holds. It fixes the package manager, both inits and every conversion of
-// a build (D-SRC-2, D-CANDY-3).
+// a build (D-OS-2).
 #Os: {
 	description!:     schema.#Text
 	family!:          schema.#Name // what a candy writes under `os_override:` for this name applies to every os of the family
