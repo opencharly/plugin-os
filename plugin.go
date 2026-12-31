@@ -1,8 +1,8 @@
 // Package oskind serves the kind `os`: an operating system, and what a build has to know of it. Its rules
-// are all in the schema, so it has no `validate` of its own (D-ROLE-1).
+// are all in the schema, so it has no `validate` of its own.
 //
 // Core calls NewServer in its own process for the copy its binary carries, and cmd/serve starts the
-// same server as a process of its own (D-CORE-4, D-PROTO-3).
+// same server as a process of its own.
 package oskind
 
 import (
